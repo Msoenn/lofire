@@ -1,5 +1,8 @@
 FROM python:3.12-slim
 
+# Apply Debian security updates in the base image (libssl3t64, libzstd1 etc.).
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
