@@ -1,0 +1,167 @@
+# Generic single-pod example: Mosquitto for the grill + lofire-bridge sidecar.
+#
+# Edit the placeholders before applying:
+#   * image: ghcr.io/your-org/lofire-bridge:latest (or your own build)
+#   * lofire-bridge-config: HA_MQTT_HOST and topic settings
+#   * create the grill-tls Secret (see README.md); this file does not contain
+#     any certificate or key material.
+#
+# The bridge reaches the broker over localhost because both containers share
+# the pod network. Port 1883 is never exposed by the Service.
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lofire-broker-config
+data:
+  mosquitto.conf: |
+    per_listener_settings true
+    persistence false
+    log_dest stdout
+    connection_messages true
+
+    # TLS listener the patched grill connects to. The grill presents its old
+    # AWS IoT client certificate; we do not verify it, so anonymous access is
+    # allowed here. Keep this broker dedicated to the grill.
+    listener 8883
+    protocol mqtt
+    allow_anonymous true
+    require_certificate false
+    certfile /mosquitto/certs/server.crt
+    keyfile /mosquitto/certs/server.key
+    cafile /mosquitto/certs/ca.crt
+    tls_version tlsv1.2
+
+    # Plaintext listener for the sidecar, pod-internal only.
+    listener 1883 0.0.0.0
+    protocol mqtt
+    allow_anonymous true
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lofire-bridge-config
+data:
+  GRILL_MQTT_HOST: "127.0.0.1"
+  GRILL_MQTT_PORT: "1883"
+  GRILL_MQTT_USER: ""
+  GRILL_MQTT_PASS: ""
+  HA_MQTT_HOST: "ha-broker.example.lan"
+  HA_MQTT_PORT: "1883"
+  DISCOVERY_PREFIX: "homeassistant"
+  BASE_TOPIC: "lofire"
+  POLL_SECONDS: "60"
+  OFFLINE_AFTER_SECONDS: "180"
+  FELL_OUT_DELTA_F: "15"
+  FELL_OUT_MINUTES: "3"
+  LOG_LEVEL: "INFO"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lofire
+  labels:
+    app.kubernetes.io/name: lofire
+spec:
+  replicas: 1
+  # One broker only: a second pod would be a second MQTT endpoint and could
+  # race the same retained topics. Recreate keeps the old pod from overlapping.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lofire
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lofire
+    spec:
+      # Makes Secret files group-readable for the mosquitto uid (1883) while
+      # still restricting them with defaultMode 0440 below.
+      securityContext:
+        fsGroup: 1883
+      containers:
+        - name: grill-broker
+          image: eclipse-mosquitto:2
+          ports:
+            - name: mqtt-tls
+              containerPort: 8883
+            - name: mqtt-internal
+              containerPort: 1883
+          volumeMounts:
+            - name: broker-config
+              mountPath: /mosquitto/config/mosquitto.conf
+              subPath: mosquitto.conf
+              readOnly: true
+            - name: broker-certs
+              mountPath: /mosquitto/certs
+              readOnly: true
+            - name: broker-data
+              mountPath: /mosquitto/data
+          readinessProbe:
+            tcpSocket:
+              port: mqtt-internal
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: mqtt-internal
+            initialDelaySeconds: 10
+            periodSeconds: 30
+        - name: lofire-bridge
+          image: ghcr.io/your-org/lofire-bridge:latest
+          envFrom:
+            - configMapRef:
+                name: lofire-bridge-config
+          env:
+            # Optional; create the Secret if your HA broker needs credentials.
+            - name: HA_MQTT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: lofire-ha-mqtt
+                  key: username
+                  optional: true
+            - name: HA_MQTT_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: lofire-ha-mqtt
+                  key: password
+                  optional: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: broker-config
+          configMap:
+            name: lofire-broker-config
+        - name: broker-certs
+          secret:
+            secretName: grill-tls
+            defaultMode: 0440
+        - name: broker-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lofire-grill
+  labels:
+    app.kubernetes.io/name: lofire
+  annotations:
+    # Plain TCP service: the grill terminates TLS with the broker, so use a
+    # load balancer / TCP proxy, NOT an HTTP ingress that terminates TLS.
+    # Replace with annotations your controller requires, if any.
+    # service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: lofire
+  ports:
+    - name: mqtt-tls
+      port: 8883
+      targetPort: mqtt-tls
+      protocol: TCP

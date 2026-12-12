@@ -1,0 +1,81 @@
+type: vertical-stack
+cards:
+- type: conditional
+  conditions:
+  - condition: state
+    entity: climate.lofire_grill_grill
+    state: unavailable
+  card:
+    type: markdown
+    content: Grill offline
+- type: conditional
+  conditions:
+  - condition: state
+    entity: binary_sensor.lofire_grill_probe_may_have_fallen_out
+    state: 'on'
+  card:
+    type: markdown
+    content: Probe may have fallen out
+- type: thermostat
+  entity: climate.lofire_grill_grill
+  name: Grill
+- type: glance
+  show_name: true
+  state_color: true
+  entities:
+  - entity: sensor.lofire_grill_status
+    name: Status
+  - entity: sensor.lofire_grill_probe_temperature
+    name: Probe
+  - entity: sensor.lofire_grill_pellet_level
+    name: Pellets
+  - entity: sensor.lofire_grill_cook_timer
+    name: Timer
+- type: entities
+  entities:
+  - entity: number.lofire_grill_probe_target
+    name: Probe target
+  - entity: number.lofire_grill_timer_minutes
+    name: Timer (minutes)
+  - entity: switch.lofire_grill_keep_warm
+    name: Keep warm
+- type: horizontal-stack
+  cards:
+  - type: button
+    entity: button.lofire_grill_shutdown
+    name: Shut down
+    icon: mdi:power
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.lofire_grill_shutdown
+      confirmation:
+        text: Shut the grill down? It will run its 15-minute cool-down.
+  - type: button
+    entity: button.lofire_grill_clear_timer
+    name: Clear timer
+    icon: mdi:timer-off-outline
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.lofire_grill_clear_timer
+  - type: button
+    entity: button.lofire_grill_refresh
+    name: Refresh
+    icon: mdi:refresh
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.lofire_grill_refresh
+- type: conditional
+  conditions:
+  - condition: state
+    entity: binary_sensor.lofire_grill_grill_needs_cleaning
+    state: 'on'
+  card:
+    type: markdown
+    content: Grill needs cleaning
+

@@ -1,0 +1,52 @@
+name: lofire
+
+# Two services:
+#   grill-broker  - TLS 8883 for the patched grill (published), plaintext 1883
+#                   for the bridge only (not published, reachable on this
+#                   compose network as grill-broker:1883)
+#   lofire-bridge - reads the grill broker, publishes Home Assistant discovery
+#                   and state to your Home Assistant MQTT broker
+#
+# Copy .env.example to .env and edit it before `docker compose up -d --build`.
+
+services:
+  grill-broker:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    # Run as the user that owns ./certs so the mode-600 TLS keys are readable.
+    # Set PUID/PGID in .env to `id -u` / `id -g` if they are not 1000.
+    user: "${PUID:-1000}:${PGID:-1000}"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./certs:/mosquitto/certs:ro
+    ports:
+      - "8883:8883"
+    expose:
+      - "1883"
+
+  lofire-bridge:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: ${LOFIRE_BRIDGE_IMAGE:-lofire-bridge:local}
+    restart: unless-stopped
+    depends_on:
+      - grill-broker
+    environment:
+      # Internal, plaintext listener on the dedicated grill broker.
+      GRILL_MQTT_HOST: grill-broker
+      GRILL_MQTT_PORT: "1883"
+      GRILL_MQTT_USER: ${GRILL_MQTT_USER:-}
+      GRILL_MQTT_PASS: ${GRILL_MQTT_PASS:-}
+      # Home Assistant's own MQTT broker.
+      HA_MQTT_HOST: ${HA_MQTT_HOST:-192.0.2.10}
+      HA_MQTT_PORT: ${HA_MQTT_PORT:-1883}
+      HA_MQTT_USER: ${HA_MQTT_USER:-}
+      HA_MQTT_PASS: ${HA_MQTT_PASS:-}
+      DISCOVERY_PREFIX: ${DISCOVERY_PREFIX:-homeassistant}
+      BASE_TOPIC: ${BASE_TOPIC:-lofire}
+      POLL_SECONDS: ${POLL_SECONDS:-60}
+      OFFLINE_AFTER_SECONDS: ${OFFLINE_AFTER_SECONDS:-180}
+      FELL_OUT_DELTA_F: ${FELL_OUT_DELTA_F:-15}
+      FELL_OUT_MINUTES: ${FELL_OUT_MINUTES:-3}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}

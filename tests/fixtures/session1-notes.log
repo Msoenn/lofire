@@ -1,0 +1,29 @@
+2026-12-11T22:47:36Z NOTE tester: calibrating pellet sensor now
+2026-12-11T22:47:57Z NOTE tester: pellet calibration step 1 screen 'Empty pellets from hopper then press OK' (emptying hopper)
+2026-12-11T22:51:40Z NOTE tester: pressed OK on 'calibrate empty hopper' (hopper empty)
+2026-12-11T22:51:54Z NOTE tester: screen 'Empty hopper calibrated. Press OK to continue'
+2026-12-11T22:52:19Z NOTE tester: hand under pellet sensor (full-hopper calibration), pressing OK
+2026-12-11T22:52:34Z NOTE tester: pellet calibration done
+2026-12-11T22:52:48Z NOTE tester: probe plugged in; refilling hopper
+2026-12-11T22:54:10Z NOTE tester: set 180, pressed IGNITE
+2026-12-11T22:54:39Z NOTE tester: probe tip loose inside cook chamber (should track grill temp)
+2026-12-11T22:56:28Z CMD sent raw '90' to run_cmd
+2026-12-11T22:56:37Z CMD sent raw '90' (repeat 1)
+2026-12-11T22:56:40Z CMD sent raw '90' (repeat 2)
+2026-12-11T22:56:49Z CMD sent '11,225' (set grill temp)
+2026-12-11T22:57:04Z NOTE tester confirms screen shows 225 after cmd 11,225
+2026-12-11T22:57:04Z CMD sent '14,150' (probe target)
+2026-12-11T23:10:55Z CMD sent '18' (keep warm on)
+2026-12-11T23:11:08Z NOTE tester: probe alarm fired on grill (screen/beep)
+2026-12-11T23:11:21Z NOTE tester: screen confirms keep warm on (after cmd 18)
+2026-12-11T23:11:55Z NOTE tester: lid has been open ~30s (opened ~30s ago)
+2026-12-11T23:12:29Z NOTE tester: lid closed (no lid switch on this grill; lid_open must be temp-drop inference). Next: unplug probe
+2026-12-11T23:12:45Z NOTE tester: probe UNPLUGGED
+2026-12-11T23:13:16Z NOTE tester: probe plugged back in
+2026-12-11T23:13:26Z CMD sent '19' (keep warm off)
+2026-12-11T23:13:33Z CMD sent '12,00300' (timer 300s)
+2026-12-11T23:13:46Z NOTE tester: screen shows timer
+2026-12-11T23:13:46Z CMD sent '13' (clear timer)
+2026-12-11T23:13:50Z CMD sent '20' (super smoke on, unsupported model)
+2026-12-11T23:14:46Z CMD sent '17' (shutdown)
+2026-12-11T23:15:12Z NOTE tester: screen shows shutdown cycle 15 min
