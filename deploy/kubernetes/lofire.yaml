@@ -1,7 +1,8 @@
 # Generic single-pod example: Mosquitto for the grill + lofire-bridge sidecar.
 #
 # Edit the placeholders before applying:
-#   * image: ghcr.io/your-org/lofire-bridge:latest (or your own build)
+#   * image: the published ghcr.io/msoenn/lofire-bridge:latest, or your own build
+#     (docker build -t <registry>/lofire-bridge:latest . && docker push ...)
 #   * lofire-bridge-config: HA_MQTT_HOST and topic settings
 #   * create the grill-tls Secret (see README.md); this file does not contain
 #     any certificate or key material.
@@ -109,7 +110,7 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 30
         - name: lofire-bridge
-          image: ghcr.io/your-org/lofire-bridge:latest
+          image: ghcr.io/msoenn/lofire-bridge:latest
           envFrom:
             - configMapRef:
                 name: lofire-bridge-config
