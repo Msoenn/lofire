@@ -1,0 +1,23 @@
+name: Test
+
+# Runs the test suite. This repository does not publish a container image;
+# build it yourself from the Dockerfile (see deploy/).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e . pytest
+      - run: python -m pytest -q
+      - name: Dockerfile builds
+        run: docker build -t lofire-bridge:ci .

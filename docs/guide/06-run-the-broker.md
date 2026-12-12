@@ -58,7 +58,8 @@ the stack, and make sure the grill can reach TCP 8883 on it.
 A single-pod example (broker plus bridge sidecar, a `LoadBalancer` Service
 publishing only 8883) is in
 [deploy/kubernetes/README.md](../../deploy/kubernetes/README.md). It covers
-the certificate Secret, optional HA credentials, and TLS passthrough.
+building the bridge image, the certificate Secret, optional HA credentials,
+and TLS passthrough.
 
 ## Alternative: run the bridge without containers
 

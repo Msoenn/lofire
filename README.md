@@ -31,7 +31,8 @@ grill --TLS 8883--> dedicated grill broker --plaintext 1883--> lofire-bridge -->
 * A Tag-Connect TC2050 cable, a 3.3 V USB-UART adapter, jumper wires, a multimeter.
 * A 20 V bench supply, or the grill's own power.
 * A computer with Python 3.12, esptool and OpenSSL.
-* Docker Compose or Kubernetes, and Home Assistant with MQTT.
+* Docker Compose or Kubernetes, and Home Assistant with MQTT. No prebuilt
+  image is published: you build the bridge from this repository's Dockerfile.
 
 Details: [Step 1: Before you start](docs/guide/01-before-you-start.md).
 

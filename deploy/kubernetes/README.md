@@ -7,13 +7,19 @@
 * `lofire-bridge` as a sidecar reaching the broker on `127.0.0.1:1883`,
 * a `LoadBalancer` Service publishing **only** 8883.
 
-Nothing here is cluster-specific. Edit the `HA_MQTT_HOST` placeholder, then
-apply into your own namespace.
+Nothing here is cluster-specific. Edit the image and `HA_MQTT_HOST`
+placeholders, then apply into your own namespace.
 
-The bridge image is the public `ghcr.io/msoenn/lofire-bridge:latest`, built by
-this repository's CI from `main`. To use your own build instead, run
-`docker build -t <your-registry>/lofire-bridge:latest .` from the repository
-root, push it, and change `image:` in `lofire.yaml`.
+No prebuilt image is published. Build the bridge image yourself from the
+repository root and push it to a registry your cluster can pull from:
+
+```sh
+docker build -t <your-registry>/lofire-bridge:latest .
+docker push <your-registry>/lofire-bridge:latest
+```
+
+Then set `image:` in `lofire.yaml` to that name. Rebuild it from time to time
+to pick up security fixes in the Python base image.
 
 ## 1. Certificates
 
