@@ -39,3 +39,30 @@ have a different image layout; the patcher aborts rather than guessing.
 Do not share the dump: it contains the grill's AWS IoT private key and
 certificate and your Wi-Fi credentials. Redact UUIDs, MACs, SSIDs, IPs and
 hostnames from logs before posting them.
+
+## Does the grill turn itself off when it's left idle?
+
+No. If the grill is woken (screen touched, knob turned, or switched on) and not
+lit, it stays at `system_status` 3 (idle) with the screen on indefinitely; one
+was seen idle for more than a day without sleeping. Send `17` (the **Shutdown**
+button in Home Assistant) to put it to sleep: from idle it goes 9 → 2 in about
+5 seconds, with no cool-down.
+
+To do this automatically, a Home Assistant automation works. Adjust the entity
+IDs to match yours:
+
+```yaml
+alias: Grill idle auto-sleep
+triggers:
+  - trigger: state
+    entity_id: sensor.grill_status
+    to: idle
+    for: "00:30:00"
+actions:
+  - action: button.press
+    target:
+      entity_id: button.grill_shutdown
+```
+
+Idle only happens after a wake and before ignition, so this cannot interrupt a
+cook.

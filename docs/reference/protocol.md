@@ -77,7 +77,7 @@ Publish a **bare string** to `prod/<UUID>/run_cmd`; no JSON, no quotes:
 | `90` | report status now | verified |
 | `11,<F>` | set grill temperature, e.g. `11,225` | verified |
 | `14,<F>` | set probe target, e.g. `14,165` | verified |
-| `17` | shut down; starts the ~15 minute cool-down | verified |
+| `17` | shut down. From a cook: ~15 minute cool-down (status 8), then sleep. From idle (not lit): status 9, then 2 (sleeping, screen off) about 5 s later | verified |
 | `18` | keep warm on; sets `set` to 165 | verified |
 | `19` | keep warm off; restores the previous `set` | verified |
 | `12,<seconds>` | start cook timer; five digits, e.g. `12,00300` | verified |
@@ -169,9 +169,9 @@ temperature and time.
 | 5 | preheating (`sys_timer` = 600 s) | verified |
 | 6 | cooking / at temperature | verified |
 | 8 | cooling down after shutdown | verified |
-| 2 | sleeping | unverified |
+| 2 | sleeping (screen off) | verified |
 | 7 | custom cook | unverified |
-| 9 | shutdown | unverified |
+| 9 | shutdown | verified |
 | 99 | offline | unverified |
 
 ## Settings and features
